@@ -78,7 +78,8 @@ API Key 鉴权由 HolyCrab CLI 在本机添加；不要把 Key 写入文档、�
 | --- | --- | --- |
 | `username` | string | 账户名 |
 | `email` | string \| null | 已绑定邮箱 |
-| `credit` | int | 可用积分 |
+| `credit` | int | 普通可用积分，含通用券 |
+| `totalCredit` | int | CLI 汇总的五类积分，含专用券 |
 | `inviteCode` | string \| null | 邀请码 |
 
 ```bash
@@ -447,7 +448,7 @@ curl -sS 'https://abgzfc.holycrab.ai/api/tasks/image-generation' \
 | `model` | string | 是 | Seedream 模型 ID |
 | `size` | string | 否 | 请求尺寸 |
 | `imageUrls` | string[] | 否 | 参考图片 URL |
-| `imageAssetIds` | string[] | 否 | 非空时优先于 URL 的账户图片素材 ID |
+| `imageAssetIds` | string[] | 否 | 账户图片素材 ID，与 imageUrls 二选一 |
 
 返回：`frozenCredit: integer`。该接口只预估，不创建任务。
 
@@ -683,7 +684,7 @@ PATCH/DELETE 遇到连接中断、超时、5xx 或响应格式异常时只发送
 
 `POST /api/user-assets/{uniqId}/metadata/retry` 对应 CLI `holycrab assets metadata retry ASSET_ID` 和 MCP `asset_metadata_retry`。只发一次请求；返回素材当前状态，HTTP 成功不等于元数据就绪，冷却期可保留原状态。
 
-图片生成及估算支持 `imageAssetIds`，非空 ID 优先于 imageUrls；音频生成及估算接受素材 ID/type 或 audio_url/image_url。音频 freeze-credit 同样携带完整规范化 JSON 请求，返回 frozenCredit，不创建任务。
+图片生成及估算支持 `imageAssetIds`，与 imageUrls 二选一；音频生成及估算接受素材 ID/type 或 audio_url/image_url。音频 freeze-credit 同样携带完整规范化 JSON 请求，返回 frozenCredit，不创建任务。
 
 WAN 3.0 使用 `POST /api/tasks/wan` 提交，通过 `POST /api/tasks/wan/freeze-credit` 估算。查询和下载使用通用任务流程。CLI 和 MCP 会把旧 Berry 输入转换为对应的 WAN 3.0 ID，任务记录仍可能返回旧 ID。
 
@@ -812,3 +813,7 @@ Use the same JSON for creation after reviewing the estimate. Task results expose
 Use its MIME type to select the filename extension and
 `holycrab download TASK_ID --index 0 --output layer_0.png` to save one file.
 Older results can still provide `imageUrls`.
+
+## Library and output controls (v0.10.5)
+
+`asset_list` supports name, status, assetType, tags, page, pageSize and one of root, all or folderId. `tag_list` and `folder_list` accept kind asset or task. `generation_list` accepts folderId and either tagId or untagged and returns taskTags. Use decimal strings for folder and tag IDs. `generation_download` accepts lastFrame=true without index for a HappyWan last frame. account_get includes totalCredit when known. A model quote determines spendable credits.

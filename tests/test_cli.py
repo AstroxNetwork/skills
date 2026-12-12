@@ -512,12 +512,12 @@ class PublicProjectionTests(unittest.TestCase):
         send.assert_called_once_with("GET", "/api/user/me")
         self.assertEqual(json.loads(output.getvalue())["response"]["data"], {
             "credit": 100, "targetedCredit": 20, "modelTargetedCredit": 30,
-            "couponBalances": [general_coupon, model_coupon],
+            "couponBalances": [general_coupon, model_coupon], "totalCredit": 130,
         })
 
     def test_account_output_preserves_zero_model_balance_and_empty_coupon_list(self) -> None:
         account = {"credit": 100, "targetedCredit": 0, "modelTargetedCredit": 0, "couponBalances": []}
-        self.assertEqual(holycrab.public_account_data(account), account)
+        self.assertEqual(holycrab.public_account_data(account), {**account, "totalCredit": 100})
 
 
 class AssetUploadTests(unittest.TestCase):

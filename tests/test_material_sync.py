@@ -139,13 +139,18 @@ class MaterialSyncTests(unittest.TestCase):
         self.assertIn('sizeBytes', terminal)
         self.assertIn('request123', terminal)
 
-    def test_image_ids_and_urls_reach_backend_with_no_count_gate(self):
+    def test_image_sources_are_exclusive_without_a_local_count_gate(self):
         request = {'model': 'seedream-5-0-pro-260628', 'prompt': 'crab',
                    'imageAssetIds': ['image1'] * 15, 'imageUrls': ['https://cdn.example/a.png'] * 15}
         with patch.object(cli._owner('send'), 'send', return_value=(200, {'code': 200, 'data': {'frozenCredit': 0}})) as send:
-            cli.estimate_generation('image', request)
-            self.assertEqual(send.call_args.kwargs['payload'], request)
-        self.assertEqual(cli.find_model(request['model'])['referenceSelectionPriority'], 'nonempty imageAssetIds before imageUrls')
+            with self.assertRaisesRegex(SystemExit, "imageAssetIds or imageUrls"):
+                cli.estimate_generation('image', request)
+            send.assert_not_called()
+            for field in ('imageUrls', 'imageAssetIds'):
+                single = {k: v for k, v in request.items() if k != field}
+                cli.estimate_generation('image', single)
+                self.assertEqual(send.call_args.kwargs['payload'], single)
+        self.assertEqual(cli.find_model(request['model'])['referenceSelectionPriority'], 'imageAssetIds or imageUrls, never both')
 
     def test_metadata_unknowns_are_uncoerced_and_processing_ready_is_independent(self):
         raw = {'uniqId': 'asset1', 'step': 'UPLOADED_TO_ARK', 'duration': 3, 'durationSeconds': 2.998,

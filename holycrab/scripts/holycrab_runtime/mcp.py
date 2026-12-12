@@ -12,6 +12,7 @@ from typing import Any
 from . import capabilities as _capabilities
 from . import generation as _generation
 from . import lifecycle as _lifecycle
+from . import library as _library
 from . import presentation as _presentation
 from . import real_human as _real_human
 from . import results as _results
@@ -68,7 +69,7 @@ MCP_TOOLS = [
     {"name": "generation_estimate", "description": "Estimate video/image/audio credits. For Seed Audio 1.5 specify the model and operation in request. Kling voice references may prepare reusable voices in the backend; no video generation task is created.", "inputSchema": {"type": "object", "properties": {"kind": {"enum": ["video", "image", "audio"]}, "request": {"type": "object"}}, "required": ["kind", "request"], "additionalProperties": False}, "annotations": {"readOnlyHint": False, "destructiveHint": False, "idempotentHint": False, "openWorldHint": True}},
     {"name": "generation_create", "description": "Create exactly one billable generation after explicit user confirmation. Supply one stable attemptId per confirmed draw. Query generation_attempt_get to reconcile it; never submit the same attempt again.", "inputSchema": {"type": "object", "properties": {"kind": {"enum": ["video", "image", "audio"]}, "request": {"type": "object"}, "confirmed": {"type": "boolean"}, "attemptId": {**_settings.ATTEMPT_ID_SCHEMA, "description": "Client-generated stable ID for this one confirmed draw."}, "approvedCredits": {"type": "integer", "minimum": 0, "description": "Exact frozenCredit amount the user approved; reject a changed estimate before submission."}}, "required": ["kind", "request", "confirmed", "attemptId"], "additionalProperties": False}, "annotations": {"readOnlyHint": False, "destructiveHint": True, "idempotentHint": False, "openWorldHint": True}},
     {"name": "generation_get", "description": "Get one generation task by ID.", "inputSchema": {"type": "object", "properties": {"taskId": {"type": "string"}}, "required": ["taskId"], "additionalProperties": False}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}},
-    {"name": "generation_list", "description": "List tasks for the current HolyCrab user.", "inputSchema": {"type": "object", "properties": {"page": {"type": "integer", "minimum": 1}, "pageSize": {"type": "integer", "minimum": 1, "maximum": 100}, "startDate": {"type": "string"}, "endDate": {"type": "string"}, "taskType": {"type": "string", "enum": ["IMAGE", "VIDEO", "AUDIO", "TEXT"]}}, "additionalProperties": False}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}},
+    {"name": "generation_list", "description": "List tasks for the current HolyCrab user.", "inputSchema": {"type": "object", "properties": {"page": {"type": "integer", "minimum": 1}, "pageSize": {"type": "integer", "minimum": 1, "maximum": 100}, "startDate": {"type": "string"}, "endDate": {"type": "string"}, "taskType": {"type": "string", "enum": ["IMAGE", "VIDEO", "AUDIO", "TEXT"]}, **_library.FILTERS}, "additionalProperties": False}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": True}},
     {"name": "generation_attempt_list", "description": "List local one-shot generation submission attempts.", "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
     {"name": "generation_attempt_get", "description": "Get one local generation submission attempt.", "inputSchema": {"type": "object", "properties": {"attemptId": _settings.ATTEMPT_ID_SCHEMA}, "required": ["attemptId"], "additionalProperties": False}, "annotations": {"readOnlyHint": True, "destructiveHint": False, "idempotentHint": True, "openWorldHint": False}},
 ]
@@ -130,7 +131,7 @@ CREATIVE_TOOLS = [
     real_human_tool("workflow_get", "Read a production record. refresh queries existing task and asset IDs and never resubmits work.", {"workflowId": _settings.ID_SCHEMA, "refresh": {"type": "boolean"}}, ("workflowId",)),
     real_human_tool("workflow_estimate", "Preview all currently ready steps, uploads and local outputs. readyCredits excludes deferred steps. Present the exact preview and obtain approval before workflow_run_next.", {"workflowId": _settings.ID_SCHEMA}, ("workflowId",), read_only=False),
     real_human_tool("workflow_run_next", "Execute one ready step from an approved current estimate. Paid writes use the one-shot ledger. Never automatically retry an uncertain step.", {"workflowId": _settings.ID_SCHEMA, "approvalId": _settings.ID_SCHEMA, "confirmed": {"type": "boolean"}}, ("workflowId", "approvalId", "confirmed"), read_only=False, destructive=True),
-    real_human_tool("generation_download", "Download one existing task output to an explicitly selected local path. Existing files require force=true.", {"taskId": _settings.ID_SCHEMA, "output": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "force": {"type": "boolean"}}, ("taskId", "output"), read_only=False),
+    real_human_tool("generation_download", "Download one existing task output to an explicitly selected local path. Set lastFrame=true without index for only the HappyWan last frame. Existing files require force=true.", {"taskId": _settings.ID_SCHEMA, "output": {"type": "string"}, "index": {"type": "integer", "minimum": 0}, "lastFrame": {"type": "boolean"}, "force": {"type": "boolean"}}, ("taskId", "output"), read_only=False),
     real_human_tool("media_doctor", "Check local FFmpeg/FFprobe and subtitle/encoding support without installing anything.", {}),
     real_human_tool("media_compose", "Preview a local video timeline. To export the final MP4, present the preview then supply confirmed=true and its approvalHash. Supports trimming, canvas normalization, concatenation, narration, music and timed/imported subtitles; no speech recognition.", {"request": {"type": "object"}, "confirmed": {"type": "boolean"}, "approvalHash": {"type": "string"}}, ("request",), read_only=False, destructive=True),
 ]
@@ -138,6 +139,8 @@ for _tool in CREATIVE_TOOLS:
     if _tool["name"] in {"skills_list", "skill_get", "workflow_prepare", "workflow_list", "media_doctor", "media_compose"}:
         _tool["annotations"]["openWorldHint"] = False
 MCP_TOOLS.extend(CREATIVE_TOOLS)
+LIBRARY_TOOLS = _library.tools(real_human_tool)
+MCP_TOOLS.extend(LIBRARY_TOOLS)
 
 
 
@@ -184,6 +187,8 @@ def mcp_tool_call(name: str, arguments: dict[str, Any]) -> Any:
 def _mcp_tool_call(name: str, arguments: dict[str, Any]) -> Any:
     validate_tool_arguments(name, arguments)
     from . import skills, workflows, media, downloads
+    if any(tool["name"] == name for tool in LIBRARY_TOOLS):
+        return _library.execute(name, arguments)
     if name == "skills_list":
         return skills.list_skills()
     if name == "skill_get":
@@ -199,7 +204,7 @@ def _mcp_tool_call(name: str, arguments: dict[str, Any]) -> Any:
     if name == "workflow_run_next":
         return workflows.run_next(arguments["workflowId"], approval_id=arguments["approvalId"], confirmed=arguments["confirmed"])
     if name == "generation_download":
-        return downloads.download_task(arguments["taskId"], arguments["output"], index=arguments.get("index", 0), force=arguments.get("force", False))
+        return downloads.download_task(arguments["taskId"], arguments["output"], index=arguments.get("index"), last_frame=arguments.get("lastFrame", False), force=arguments.get("force", False))
     if name == "media_doctor":
         return media.doctor()
     if name == "media_compose":
@@ -265,7 +270,9 @@ def _mcp_tool_call(name: str, arguments: dict[str, Any]) -> Any:
         return _state.attempt_record(arguments["attemptId"])
     if name == "generation_list":
         query = _tasks.task_list_query(arguments.get("page", 1), arguments.get("pageSize", 20),
-                                arguments.get("startDate"), arguments.get("endDate"), arguments.get("taskType"))
+                                arguments.get("startDate"), arguments.get("endDate"), arguments.get("taskType"),
+                                tag_id=arguments.get("tagId"), untagged=arguments.get("untagged", False),
+                                folder_id=arguments.get("folderId"))
         status, response = _transport.send("GET", "/api/tasks", query=query)
         return _presentation.public_task_data(_transport.response_data(status, response))
     raise SystemExit(f"Unknown MCP tool: {name}")

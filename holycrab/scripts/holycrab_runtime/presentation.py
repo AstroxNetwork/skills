@@ -169,6 +169,14 @@ def public_account_data(value: Any) -> Any:
             balance["modelIds"] = model_ids
             balances.append(balance)
         account["couponBalances"] = balances
+        # One grant can cover several models. Its balance belongs in the total only once.
+        if "modelTargetedCredit" not in value and len(balances) == len(coupons):
+            dedicated = [row.get("remainingCredit") for row in balances if row["modelIds"]]
+            if all(type(amount) is int for amount in dedicated):
+                account["modelTargetedCredit"] = sum(dedicated)
+    general, dedicated = account.get("credit"), account.get("modelTargetedCredit")
+    if type(general) is int and type(dedicated) is int:
+        account["totalCredit"] = general + dedicated
     return account
 
 
@@ -257,6 +265,10 @@ def public_task_data(value: Any) -> Any:
         output["records"] = [public_task_data(item) for item in value["records"]]
         return output
     output = {key: value[key] for key in _settings.PUBLIC_TASK_FIELDS if key in value}
+    if isinstance(value.get("lastFrameUrl"), str) and value["lastFrameUrl"].strip():
+        output["lastFrameUrl"] = value["lastFrameUrl"]
+    if isinstance(value.get("taskTags"), list):
+        output["taskTags"] = [tag for tag in value["taskTags"] if isinstance(tag, str)]
     if "imageFiles" in value:
         output["imageFiles"] = _results.parse_image_files(value["imageFiles"])
     output["audioUrls"] = _results.parse_audio_urls(value.get("audioIds"))
@@ -303,7 +315,9 @@ def terminal_label(key: str) -> str:
     labels = {"uniqId": "ID", "taskId": "Task ID", "attemptId": "Attempt ID",
               "authorizationId": "Authorization ID", "groupUniqId": "Person group ID",
               "assetUniqId": "Material ID", "frozenCredit": "Credits", "textResult": "Text",
-              "credit": "General balance", "modelTargetedCredit": "Model-specific balance",
+              "credit": "General balance", "totalCredit": "Total",
+              "subscriptionCredit": "Subscription", "rechargeCredit": "Top-up", "giftCredit": "Bonus",
+              "targetedCredit": "Universal", "modelTargetedCredit": "Dedicated",
               "modelAvailableCredit": "Available for this model",
               "size": "Size", "bytes": "Bytes", "path": "Path", "step": "Status",
               "id": "ID", "output": "Path", "file": "Path", "h5Link": "Private link",
@@ -355,7 +369,9 @@ def terminal_fields(value: Any, *, indent: str = "") -> list[str]:
 
 
 def terminal_account_fields(account: dict[str, Any]) -> list[str]:
-    return terminal_fields(public_fields(account, ("username", "nickname", "credit", "modelTargetedCredit")))
+    balance = "totalCredit" if "totalCredit" in account else "credit"
+    return terminal_fields(public_fields(account, ("username", "nickname", balance, "subscriptionCredit",
+                                                  "rechargeCredit", "giftCredit", "targetedCredit", "modelTargetedCredit")))
 
 
 def terminal_status(value: Any) -> str:
@@ -399,8 +415,16 @@ def terminal_record_list(value: dict[str, Any], view: str) -> list[str]:
              terminal_status(item.get("state", item.get("step", item.get("status")))),
              item.get("taskId") if view == "attempts" else item.get("taskType", item.get("assetType"))]
             for item in records])
+    if view == "tasks":
+        for item in records:
+            if item.get("taskTags"):
+                lines += terminal_fields({"taskTags": item["taskTags"]}, indent=str(item.get("uniqId")) + " ")
     if view == "materials":
         for item in records:
+            if "tags" in item or item.get("name"):
+                lines += terminal_fields(public_fields(item, ("uniqId", "name")))
+                if item.get("tags"):
+                    lines += terminal_fields({"tags": item["tags"]})
             metadata = {key: item[key] for key in ("durationSeconds", "mediaFormat", "width", "height", "sizeBytes", "frameRate", "videoCodec", "audioCodec", "metadataStatus", "metadataErrorCode", "metadataUpdatedAt") if key in item}
             if metadata:
                 lines += ["", "Material " + terminal_scalar(item.get("uniqId")), *terminal_fields(metadata)]
@@ -693,6 +717,8 @@ def format_terminal_result(value: Any, *, introduce_onboarding: bool = False, vi
             # may have been redacted while the track metadata stays printable.
             tracks = value.get("audioTracks") or []
             output_count = len(tracks) or len(_results.task_output_urls(value))
+            if value.get("lastFrameUrl"):
+                lines.append("Last frame available: download with --last-frame")
             if output_count:
                 lines += [f"Outputs: {output_count}"]
             for index, track in enumerate(tracks):

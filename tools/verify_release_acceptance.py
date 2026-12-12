@@ -12,7 +12,7 @@ from pathlib import Path
 
 LOCAL_EVIDENCE_TAG = "v0.4.4"
 LOCAL_EVIDENCE_TAGS = {LOCAL_EVIDENCE_TAG, "v0.5.0"}
-CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4"}
+CANDIDATE_CONTRACT_TAGS = {"v0.6.0", "v0.7.0", "v0.7.1", "v0.7.2", "v0.7.3", "v0.7.4", "v0.7.5", "v0.8.0", "v0.9.0", "v0.10.0", "v0.10.1", "v0.10.2", "v0.10.3", "v0.10.4", "v0.10.5"}
 REUSED_CORE_TAG = "v0.5.0"
 REUSED_CORE_HASH = "dde70a8d891d97c6837276e9a3daa32016f7ca987e9cc92adec620e0912da94a"
 V075_BASELINE_VERSION = "v0.7.4"
@@ -156,7 +156,7 @@ def validate_v090_reused_core(flow, root: Path) -> None:
         raise ValueError("Reviewed HappyWan runtime changed; fresh acceptance is required")
 
 
-def validate_pinned_runtime(flow, root: Path, *, baseline, commit, record_hash, runtime_hash) -> None:
+def validate_pinned_runtime(flow, root: Path, *, baseline, commit, record_hash, runtime_hash, extra_files=()) -> None:
     if flow.get("baselineVersion") != baseline or flow.get("baselineCommit") != commit:
         raise ValueError(f"Reuse requires the pinned {baseline} release")
     if not all(isinstance(flow.get(k), str) and flow[k].strip() for k in ("operator", "notes", "confirmedAt")):
@@ -168,7 +168,7 @@ def validate_pinned_runtime(flow, root: Path, *, baseline, commit, record_hash, 
     confirmed = datetime.fromisoformat(flow["confirmedAt"].replace("Z", "+00:00"))
     if confirmed.tzinfo is None or not previous <= confirmed <= datetime.now(timezone.utc) + timedelta(minutes=5):
         raise ValueError(f"Reuse requires a valid confirmation time after {baseline}")
-    files = V075_FIXED_CORE_FILES + V075_REVIEWED_SHARED_FILES
+    files = V075_FIXED_CORE_FILES + V075_REVIEWED_SHARED_FILES + extra_files
     audited = {name for name in files if name.startswith(V075_RUNTIME + "/")}
     actual = {p.relative_to(root).as_posix() for p in (root / V075_RUNTIME).rglob("*.py")}
     if actual != audited or _file_set_sha256(root, files) != runtime_hash:
@@ -237,7 +237,7 @@ def validate_candidate_contract(record, root):
                 or re.fullmatch(r"[0-9a-f]{64}", str(website.get("sha256", ""))) is None):
             raise ValueError("Generate evidence requires the migrated public Audio 1.5 documentation")
     files = proof.get("sourceFiles")
-    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=record.get("version") in {"v0.10.3", "v0.10.4"}))
+    sources = set(source_paths(migrated_audio15_doc=migrated_audio15_doc, banana3=record.get("version") in {"v0.10.3", "v0.10.4", "v0.10.5"}))
     required = sources - {"client/user-front/src/utils/assetUploadValidation.ts"}
     if not isinstance(files, dict) or not required <= set(files) or set(files) - sources:
         raise ValueError("Generate evidence must identify every validated backend source")
@@ -349,6 +349,11 @@ def validate(record, tag, *, root=None, contract_only=False):
         validate_pinned_runtime(flow, Path(root), baseline="v0.10.3", commit="ab0d65fe445acedb28a1e315d0b0c77189d5a80c",
                                 record_hash="26a4fa69e3ed2c150f99d082ba6c253939a27e5a010742ddebb301b4ede9559b",
                                 runtime_hash="874f07691fd5f52a68c4aa5c98b14d9d390f1bf42c8571d641f3f414956bf37e")
+        return
+    if tag == "v0.10.5" and flow.get("status") == "previously-accepted" and flow.get("retestWaived") is True:
+        validate_pinned_runtime(flow, Path(root), baseline="v0.10.4", commit="92f37b019854e5ee26663ce41d4370b2550155b3",
+                                record_hash="6e2c92e13d26c4bb0851cb9cba8b4d5eb0bf1eeea8724aa4f295a83b20be3fce",
+                                runtime_hash="bb64909cd3ad4511db4ee2febe910964775e3791dcd54db0a98acbcc7ebd0e2d", extra_files=(f"{V075_RUNTIME}/library.py",))
         return
     if flow.get("status") != "passed":
         raise ValueError("Actual real-person authorization and upload acceptance is still pending; do not release")

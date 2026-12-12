@@ -33,6 +33,11 @@ AUDITED_RULE_SOURCES.update({
     SERVER + "vo/SandGenerationReference.java": "5ad6fd0278b39dc7c5fa2b6eca64a2d996ffef6174722f74a8228c4530446499",
 })
 
+# d635f55b: exclusive image sources, model quotes, Banana results and HappyWan frames/TOS.
+AUDITED_RULE_SOURCES[SERVER + "controller/UserTaskController.java"] = "ec0e0df34aba1ff451fae95b810961649098cd4d3ca351e8122603c23d561141"
+AUDITED_RULE_SOURCES[SERVER + "serialization/TaskSerializer.java"] = "8bf31b4bc331d83df8e10f97fee705e0084e27ec97b0d04df2059084d01efc16"
+AUDITED_RULE_SOURCES[SERVER + "service/HappyWanTaskService.java"] = "63ed8c33c6bdd2e61f92e96618b11ab4c9e81cf455efa7ee9c418de8bc237447"
+
 AUDITED_DESCRIPTION_SHA256 = "ef5cef8a2c8867f9b1c9035121af7dfff1de78b027eac21b003a20aba37916c3"
 
 

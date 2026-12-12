@@ -9,6 +9,7 @@ import urllib.parse
 import urllib.request
 from datetime import datetime
 from typing import Any
+from . import library as _library
 from . import presentation as _presentation
 from . import results as _results
 from . import transport as _transport
@@ -21,7 +22,8 @@ def validate_wait_limits(timeout: float, interval: float) -> None:
 
 
 def task_list_query(page: int, page_size: int, start: str | None, end: str | None,
-                    task_type: str | None = None) -> list[tuple[str, str]]:
+                    task_type: str | None = None, *, tag_id: str | None = None,
+                    untagged: bool = False, folder_id: str | None = None) -> list[tuple[str, str]]:
     if type(page) is not int or page < 1 or type(page_size) is not int or not 1 <= page_size <= 100:
         raise _results.CommandUsageError("page must be positive and pageSize must be between 1 and 100")
     if bool(start) != bool(end):
@@ -43,6 +45,14 @@ def task_list_query(page: int, page_size: int, start: str | None, end: str | Non
         if task_type not in {"IMAGE", "VIDEO", "AUDIO", "TEXT"}:
             raise _results.CommandUsageError("taskType must be IMAGE, VIDEO, AUDIO, or TEXT")
         query.append(("taskType", task_type))
+    if tag_id is not None and untagged:
+        raise _results.CommandUsageError("tagId and untagged cannot be combined")
+    if tag_id is not None:
+        query.append(("tagId", str(_library.number(tag_id))))
+    if untagged:
+        query.append(("untagged", "true"))
+    if folder_id is not None:
+        query.append(("folder_id", str(_library.number(folder_id))))
     return query
 
 

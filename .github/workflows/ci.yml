@@ -343,15 +343,15 @@ jobs:
           if ((Test-Path $Launcher) -or (Test-Path (Join-Path $env:HOLYCRAB_INSTALL_PREFIX "lib/holycrab"))) { throw "Draft cleanup did not complete within 10 seconds" }
 
       - name: Verify fresh install and stable upgrade using Draft assets
-        if: env.RELEASE_VERSION == 'v0.8.0' || env.RELEASE_VERSION == 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.4'
+        if: env.RELEASE_VERSION == 'v0.8.0' || env.RELEASE_VERSION == 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.4' || env.RELEASE_VERSION == 'v0.10.5'
         env:
-          BASELINE_VERSION: ${{ env.RELEASE_VERSION == 'v0.10.4' && 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.3' && 'v0.10.2' || 'v0.10.0' }}
+          BASELINE_VERSION: ${{ env.RELEASE_VERSION == 'v0.10.5' && 'v0.10.4' || env.RELEASE_VERSION == 'v0.10.4' && 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.3' && 'v0.10.2' || 'v0.10.0' }}
           GH_TOKEN: ${{ github.token }}
         shell: bash
         run: |
           python tests/post_release_upgrade.py --source . --report build/draft-upgrade/report.json --baseline-version "$BASELINE_VERSION" --upgrade-method installer --draft-assets "${RUNNER_TEMP}/draft-assets"
       - name: Retain Draft upgrade reports
-        if: always() && (env.RELEASE_VERSION == 'v0.8.0' || env.RELEASE_VERSION == 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.4')
+        if: always() && (env.RELEASE_VERSION == 'v0.8.0' || env.RELEASE_VERSION == 'v0.10.3' || env.RELEASE_VERSION == 'v0.10.4' || env.RELEASE_VERSION == 'v0.10.5')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: draft-upgrade-${{ matrix.os }}

@@ -112,7 +112,7 @@ class FeedbackTests(unittest.TestCase):
                 redirect_stdout(TerminalBuffer()) as output:
             self.assertEqual(cli.command_credits_balance(argparse.Namespace()), 0)
         self.assertEqual(output.getvalue().splitlines(), [
-            "Credit balance", "", "General balance: 100", "Model-specific balance: 30",
+            "Credit balance", "", "Total: 130", "Universal: 20", "Dedicated: 30",
         ])
 
     def test_estimate_reports_cost_and_model_balance_separately(self) -> None:
