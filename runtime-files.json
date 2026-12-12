@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "version": "0.10.4",
+  "version": "0.10.5",
   "files": [
     {
       "source": "holycrab/scripts/holycrab_cli.py",
@@ -16,7 +16,7 @@
       "target": "references/capabilities.json",
       "kind": "runtime",
       "legacyVariable": "CAPABILITIES",
-      "sha256": "d5acdb432489df668e4023980220fd13e44c052e473563ff21c2ce0f5f8da5c2"
+      "sha256": "5010cb67f51645636ffb78419345ba25f1bca2a390709734a60b682fc9593074"
     },
     {
       "source": "bin/holycrab",
@@ -32,7 +32,7 @@
       "target": "SKILL.md",
       "kind": "skill",
       "legacyVariable": "SKILL",
-      "sha256": "e0177fbd41c11f51072b1a904bc6a8ce81585df41c4aa6f416931153763e2f06"
+      "sha256": "7bba4272b3011de02b8fa67f210ecc60d855e472a635548b4cf496564fbfac89"
     },
     {
       "source": "holycrab/agents/openai.yaml",
@@ -70,14 +70,14 @@
       "stage": "holycrab_runtime/capabilities.py",
       "target": "holycrab_runtime/capabilities.py",
       "kind": "runtime",
-      "sha256": "3439a52f89d32cd8fa72596bc53a1301dc18d06124e810d6baee4bfb8603925d"
+      "sha256": "d728c2f40a93c469d83a1ee54cd5c659f7f2e2f0c75ffb98d51883581db1fcda"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/cli.py",
       "stage": "holycrab_runtime/cli.py",
       "target": "holycrab_runtime/cli.py",
       "kind": "runtime",
-      "sha256": "b27276904b91564e8883dd7189e7f33bf59d8c74fdcd219b3657aafecd9b23a1"
+      "sha256": "d018de5c44165f41dd12cb9c612a057fd641013a092f31f1fe19c0d6c93c3439"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/exports.py",
@@ -94,6 +94,13 @@
       "sha256": "0795616fd902e88a81472f732e6b20ba15e0181829c27a94c7815bc455751a1e"
     },
     {
+      "source": "holycrab/scripts/holycrab_runtime/library.py",
+      "stage": "holycrab_runtime/library.py",
+      "target": "holycrab_runtime/library.py",
+      "kind": "runtime",
+      "sha256": "e98f665d8fd04d94dfec474828cf423fb3c5f98dce142e31eb21b6677c0f3e8b"
+    },
+    {
       "source": "holycrab/scripts/holycrab_runtime/lifecycle.py",
       "stage": "holycrab_runtime/lifecycle.py",
       "target": "holycrab_runtime/lifecycle.py",
@@ -105,14 +112,14 @@
       "stage": "holycrab_runtime/mcp.py",
       "target": "holycrab_runtime/mcp.py",
       "kind": "runtime",
-      "sha256": "d430941c8b05558db7f1f15b9ac296b8dc746bd4057d70350eaa433cdc6aaea0"
+      "sha256": "bce1248d8b113d4e0f0cb0449c1a7c3887edb7f93130511dd5b0c4dd5a3e59ef"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/presentation.py",
       "stage": "holycrab_runtime/presentation.py",
       "target": "holycrab_runtime/presentation.py",
       "kind": "runtime",
-      "sha256": "05278349d6c3599f6d2a9e2d89a88455971b2a994157626eae7dc6ccb7802b63"
+      "sha256": "c5fbdc9cc7f14de3fd3a6f7130c91d478443640b6556038cf67617b20be07095"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/real_human.py",
@@ -133,7 +140,7 @@
       "stage": "holycrab_runtime/settings.py",
       "target": "holycrab_runtime/settings.py",
       "kind": "runtime",
-      "sha256": "8e482f9a78c44d6347668513d2a41e74335cb8a9a652a06b73c6c94d371c137d"
+      "sha256": "2668271166aaefa5cbc53dc20fd79abf60ae310971319ef8127f2a6d51ed0fab"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/state.py",
@@ -147,7 +154,7 @@
       "stage": "holycrab_runtime/tasks.py",
       "target": "holycrab_runtime/tasks.py",
       "kind": "runtime",
-      "sha256": "2936d1574e9cb6caa5d7e6a21af5a2a55042972620ccf271264ae35d2fa7bc27"
+      "sha256": "ef527ad225adde997d9142671ec99ef71e878fe3561a1d7dfefdbe454e679f3a"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/transport.py",
@@ -168,7 +175,7 @@
       "stage": "holycrab_runtime/downloads.py",
       "target": "holycrab_runtime/downloads.py",
       "kind": "runtime",
-      "sha256": "2d092b1bc66c2107b9d9511c24d94832a20625b7686a0fb55fa658e4ab618ba6"
+      "sha256": "627526344861f75788fc4dbf18f122f468fd9e2613c45593a9e3b091a866f330"
     },
     {
       "source": "holycrab/scripts/holycrab_runtime/media.py",
@@ -252,7 +259,7 @@
       "stage": "references/creative/image.md",
       "target": "references/creative/image.md",
       "kind": "runtime",
-      "sha256": "2da5366c4284f4c3b182b7c7fafc58c12a3edd6dcc546d70a8d1d7a8973a529b"
+      "sha256": "c06a3a46a303fd52833fd7a7ba85face5c6376894774eafb594a15e480bc9f38"
     },
     {
       "source": "holycrab/references/creative/seedance.md",

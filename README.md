@@ -134,6 +134,8 @@ $ref='COMMIT_SHA'; $oldRef=$env:HOLYCRAB_INSTALL_REF; try { $env:HOLYCRAB_INSTAL
 
 ## 常用命令
 
+用 `holycrab assets list` 查素材，`holycrab folders --help` 管理文件夹，`holycrab tags list --kind task` 查任务标签。账户余额展示五类合计，报价按模型计算。HappyWan 尾帧可用 `download --last-frame` 单独保存。
+
 积分估算统一使用 `holycrab generate estimate`。`holycrab credits estimate` 仅作为旧脚本的兼容入口保留，不再列入推荐帮助。
 
 脚本在用户确认估算后，用 `generate create ... --yes --approved-credits AMOUNT` 传入已确认的 `estimate.frozenCredit`；MCP 对应 `approvedCredits`。提交前估算金额改变时停止，要求重新确认。交互命令自动执行此检查。该检查不锁定后端最终扣费金额。请求文件 `--json @FILE` 支持 UTF-8、UTF-8 BOM 及带 BOM 的 UTF-16；输出仍为 UTF-8。
@@ -263,4 +265,4 @@ holycrab generate estimate --kind image --json '{"model":"seedream-5-0-lite-2601
 holycrab generate estimate --kind audio --json '{"textPrompt":"@Audio1 speaks gently","references":[{"assetId":"ASSET_ID","type":"audio"}]}'
 ```
 
-图片的 `imageAssetIds` 非空时优先于 `imageUrls`；Seed Audio 1.0 使用素材 ID 或 `audio_url` / `image_url`。Seed Audio 1.5 使用所选模式对应的素材 ID 字段。旧 Base64／speaker 引用请先显式上传，再改用素材 ID 或 URL；CLI 不隐式上传或转换。
+图片的 `imageAssetIds` 和 `imageUrls` 二选一；Seed Audio 1.0 使用素材 ID 或 `audio_url` / `image_url`。Seed Audio 1.5 使用所选模式对应的素材 ID 字段。旧 Base64／speaker 引用请先显式上传，再改用素材 ID 或 URL；CLI 不隐式上传或转换。

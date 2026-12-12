@@ -18,6 +18,12 @@ except ImportError:
 
 
 COMMANDS = {
+    "assets list": [], "tags list": ["--kind","task"], "folders list": ["--kind","asset"],
+    "folders get": ["1"], "folders create": ["--kind","task","--name","Example"],
+    "folders rename": ["1","--name","Scene"], "folders delete": ["1","--confirm"],
+    "folders sort": ["--ids","1","2"], "folders current": ["--kind","task","--item","task1"],
+    "folders move": ["--kind","task","--item","task1","--folder-id","1"],
+    "folders clear": ["--kind","task","--item","task1"],
     "setup": [], "auth set-key": [], "auth status": [], "auth clear-key": [],
     "models list": ["--json"], "models show": ["seedream-5-0-lite-260128"],
     "credits balance": [], "credits estimate": [], "generate estimate": [], "generate create": [],
@@ -72,12 +78,17 @@ class CommandMatrixTests(unittest.TestCase):
             return ok({"frozenCredit": 5})
         if path in {route[1] for route in cli.GENERATION_ROUTES.values()}:
             return ok({"uniqId": "task1"})
+        if path == "/api/user-assets":
+            return ok({"records": [{"uniqId":"asset1","name":"Fixture","tags":["Scene"]}], "total":1})
+        if path.startswith("/api/user-folders") or path == "/api/user-tags" or path.endswith("/folder"):
+            folder = {"id":1, "name":"Fixture"}
+            return ok([folder] if path in ("/api/user-folders", "/api/user-tags") and method == "GET" else folder)
         if path == "/api/user/me":
             return ok({"credit": 20, "username": "Fixture", "disabled_models": []})
         if path == "/api/tasks":
             return ok({"records": [{"uniqId": "task1", "step": 2}], "total": 1, "pages": 1})
         if path == "/api/tasks/task1":
-            return ok({"uniqId": "task1", "step": 2, "imageUrls": ["https://cdn.example/fixture.jpg"]})
+            return ok({"uniqId": "task1", "step": 2, "lastFrameUrl": "https://cdn.example/last.jpg", "imageUrls": ["https://cdn.example/fixture.jpg"]})
         if path == "/api/real-human-authorizations/sessions":
             return ok({"authorizationId": "auth1", "h5Link": "https://verify.example/fixture", "expiresAt": "2099-01-01T00:00:00Z"})
         if path == "/api/real-human-authorizations/auth1":
@@ -149,9 +160,9 @@ class CommandMatrixTests(unittest.TestCase):
         stack.enter_context(patch.object(cli.getpass, "getpass", return_value="hc_test_input_only"))
         stack.enter_context(patch.object(cli.sys, "stdin", io.StringIO('{"jsonrpc":"2.0","id":1,"method":"initialize"}\n')))
 
-    def test_inventory_is_exactly_43_commands(self) -> None:
+    def test_inventory_is_exactly_54_commands(self) -> None:
         self.assertEqual(set(leaf_commands(cli.build_parser())), set(COMMANDS))
-        self.assertEqual(len(COMMANDS), 43)
+        self.assertEqual(len(COMMANDS), 54)
 
     def test_every_command_help_bypasses_all_housekeeping(self) -> None:
         for command in leaf_commands(cli.build_parser()):
@@ -228,8 +239,8 @@ class CommandMatrixTests(unittest.TestCase):
                 self.assertNotIn("Traceback", output.getvalue() + errors.getvalue())
                 self.assertNotIn("Task created.", errors.getvalue())
 
-    def test_all_32_mcp_tools_schema_errors_are_protocol_only(self) -> None:
-        self.assertEqual(len(cli.MCP_TOOLS), 32)
+    def test_all_43_mcp_tools_schema_errors_are_protocol_only(self) -> None:
+        self.assertEqual(len(cli.MCP_TOOLS), 43)
         for tool in cli.MCP_TOOLS:
             with self.subTest(tool=tool["name"]), redirect_stdout(io.StringIO()) as output, redirect_stderr(TerminalBuffer()) as errors:
                 response = cli.mcp_dispatch({"id": 1, "method": "tools/call", "params": {
@@ -237,7 +248,7 @@ class CommandMatrixTests(unittest.TestCase):
                 self.assertTrue(response["result"]["isError"])
                 self.assertEqual(output.getvalue() + errors.getvalue(), "")
 
-    def test_all_32_mcp_tools_valid_results_are_protocol_only(self) -> None:
+    def test_all_43_mcp_tools_valid_results_are_protocol_only(self) -> None:
         arguments = {"asset_upload_plan_get": {"uploadPlanId": "plan1"}, "capability_get": {"model": "seedream-5-0-lite-260128"},
             "generation_estimate": {"kind": "image", "request": self.payload()},
             "generation_create": {"kind": "image", "request": self.payload(), "confirmed": True, "attemptId": "mcp-create"},
@@ -248,6 +259,12 @@ class CommandMatrixTests(unittest.TestCase):
             "real_human_assets_list": {"groupUniqId": "group1"},
             "real_human_asset_delete": {"groupUniqId": "group1", "assetId": "asset1", "confirmed": True},
             "asset_metadata_retry": {"assetId": "asset1"}, "asset_get": {"assetId": "asset1"}, "asset_upload_prepare": {"files": [str(self.file)]}}
+        arguments.update({"tag_list":{"kind":"task"}, "folder_list":{"kind":"asset"},
+            "folder_get":{"folderId":"1"}, "folder_create":{"kind":"task","name":"Scene"},
+            "folder_rename":{"folderId":"1","name":"New"}, "folder_delete":{"folderId":"1","confirmed":True},
+            "folder_sort":{"ids":["1","2"]}, "folder_current":{"kind":"task","itemId":"task1"},
+            "folder_move":{"kind":"task","itemId":"task1","folderId":"1"},
+            "folder_clear":{"kind":"task","itemId":"task1"}})
         arguments.update({"skill_get": {"name": "holycrab-video"}, "workflow_prepare": {"plan": {}},
             "workflow_get": {"workflowId": "flow1"}, "workflow_estimate": {"workflowId": "flow1"},
             "workflow_run_next": {"workflowId": "flow1", "approvalId": "approve1", "confirmed": True},

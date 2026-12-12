@@ -4026,7 +4026,7 @@
           }
         }
       },
-      "referenceSelectionPriority": "nonempty imageAssetIds before imageUrls"
+      "referenceSelectionPriority": "imageAssetIds or imageUrls, never both"
     },
     {
       "id": "seedream-5-0-lite-260128",
@@ -4093,7 +4093,7 @@
           }
         }
       },
-      "referenceSelectionPriority": "nonempty imageAssetIds before imageUrls"
+      "referenceSelectionPriority": "imageAssetIds or imageUrls, never both"
     },
     {
       "id": "seedream-4-5-251128",
@@ -4154,7 +4154,7 @@
           }
         }
       },
-      "referenceSelectionPriority": "nonempty imageAssetIds before imageUrls"
+      "referenceSelectionPriority": "imageAssetIds or imageUrls, never both"
     },
     {
       "id": "agnes-image-2.5-flash",

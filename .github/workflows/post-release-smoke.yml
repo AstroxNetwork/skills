@@ -7,7 +7,7 @@ on:
         description: Earlier stable release used for the actual upgrade test
         required: true
         type: string
-        default: v0.10.3
+        default: v0.10.4
       upgrade_method:
         description: Test the update command or the official installer upgrade path
         required: true

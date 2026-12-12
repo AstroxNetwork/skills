@@ -38,7 +38,7 @@ for model in WAN_MODELS.values():
     VECTORS.append(('video', request, '/api/tasks/wan',
                     {**request, **WAN_DEFAULTS}))
 for model in ('seedream-5-0-pro-260628', 'seedream-5-0-lite-260128', 'seedream-4-5-251128'):
-    request = {'model': model, 'prompt': '中文 🦀', 'imageAssetIds': ['asset1'], 'imageUrls': ['https://example.invalid/image']}
+    request = {'model': model, 'prompt': '中文 🦀', 'imageAssetIds': ['asset1']}
     VECTORS.append(('image', request, '/api/tasks/image-generation', request))
 VECTORS.append(('audio', {'textPrompt': '中文 🦀', 'references': [{'assetId': 'asset1', 'type': 'audio'}]},
                 '/api/tasks/audio-generation', {'textPrompt': '中文 🦀', 'references': [{'assetId': 'asset1', 'type': 'audio'}]}))

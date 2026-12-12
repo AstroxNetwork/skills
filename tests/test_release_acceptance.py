@@ -167,7 +167,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
     def test_new_candidate_requires_fresh_bound_acceptance(self):
         from tests.test_material_contract_evidence import evidence_for
         root = Path(__file__).parents[1]
-        tag = 'v0.10.4'
+        tag = 'v0.10.5'
         proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
         record = {'version': tag, 'candidateSha256': proof['candidateSha256'],
                   'generateContractCheck': proof, 'realHumanCoreFlow': {
@@ -182,7 +182,7 @@ class CandidateAcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'exact candidate'):
             validate(record, tag, root=root)
 
-    def test_v0104_reused_acceptance_is_bound_to_the_reviewed_runtime(self):
+    def test_v0105_reused_acceptance_is_bound_to_the_reviewed_runtime(self):
         from tests.test_material_contract_evidence import evidence_for
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary) / "candidate"
@@ -190,23 +190,23 @@ class CandidateAcceptanceTests(unittest.TestCase):
                             ignore=shutil.ignore_patterns(".git", "build", "__pycache__"))
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
             record = {
-                "version": "v0.10.4",
+                "version": "v0.10.5",
                 "candidateSha256": proof["candidateSha256"],
                 "generateContractCheck": proof,
                 "realHumanCoreFlow": {
                     "status": "previously-accepted", "retestWaived": True,
                     "operator": "offline fixture only", "notes": "Test the pinned runtime check.",
-                    "confirmedAt": "2026-12-11T12:22:12+00:00",
-                    "baselineVersion": "v0.10.3", "baselineCommit": "ab0d65fe445acedb28a1e315d0b0c77189d5a80c",
+                    "confirmedAt": "2026-12-11T14:22:12+00:00",
+                    "baselineVersion": "v0.10.4", "baselineCommit": "92f37b019854e5ee26663ce41d4370b2550155b3",
                 },
             }
-            validate(record, "v0.10.4", root=root)
+            validate(record, "v0.10.5", root=root)
             source = root / "holycrab/scripts/holycrab_runtime/real_human.py"
             source.write_text(source.read_text() + "\n# Simulated change to the approved runtime.\n")
             proof = evidence_for(root, migrated_audio15_doc=True, banana3=True)
             record.update(candidateSha256=proof["candidateSha256"], generateContractCheck=proof)
             with self.assertRaisesRegex(ValueError, "Reviewed runtime changed"):
-                validate(record, "v0.10.4", root=root)
+                validate(record, "v0.10.5", root=root)
 
     def test_module_change_invalidates_candidate_fingerprint(self):
         from tools.verify_release_acceptance import candidate_fingerprint
@@ -323,7 +323,18 @@ class Candidate080ReuseTests(unittest.TestCase):
             "baselineVersion": "v0.7.5",
             "baselineCommit": verifier.V080_BASELINE_COMMIT,
         }
-        # The current feature branch must not inherit the audio-only waiver.
+        # A new runtime module must fail the historical inventory check.
+        with self.assertRaisesRegex(ValueError, "exact audited runtime modules"):
+            verifier.validate_v080_reused_core(flow, root)
+        # Reconstruct the historical inventory only for the remaining fixture checks.
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        fixture = Path(temp.name)
+        for name in (*verifier.V080_UNCHANGED_CORE_FILES, *verifier.V080_REVIEWED_AUDIO_FILES,
+                     verifier.V075_BASELINE_RECORD, "docs/release-acceptance/v0.7.5.json"):
+            (fixture / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(root / name, fixture / name)
+        root = fixture
         with self.assertRaisesRegex(ValueError, "Real-person core code changed since v0.7.5"):
             verifier.validate_v080_reused_core(flow, root)
         fixture_hash = verifier._file_set_sha256(root, verifier.V080_REVIEWED_AUDIO_FILES)

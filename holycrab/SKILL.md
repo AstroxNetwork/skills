@@ -138,6 +138,13 @@ Use the versioned capability snapshot for discovery and request shape. Let the s
 
 Display known metadata and preserve unknowns. Use `asset_metadata_retry` or `holycrab assets metadata retry ASSET_ID` only when the user requests re-reading metadata. This is a single explicit request; HTTP success does not mean the probe is ready, and the server may retain the state during cooldown.
 
-Image requests accept `imageAssetIds` and `imageUrls`; nonempty IDs take precedence. Audio references accept `{assetId,type:"audio"|"image"}`, `{audio_url}` or `{image_url}`; omit `model` from the Seed Audio request body. Legacy inline Base64/speaker sources require an explicitly confirmed upload and a new ID/URL request; never upload implicitly.
+Choose either `imageAssetIds` or `imageUrls` for image requests. Kling images use `references`. Audio references accept `{assetId,type:"audio"|"image"}`, `{audio_url}` or `{image_url}`; omit `model` from the Seed Audio request body. Legacy inline Base64/speaker sources require an explicitly confirmed upload and a new ID/URL request; never upload implicitly.
 
 WAN 3.0 uses `audio` to control output audio. Defaults are 5 seconds, 1080p, adaptive and audio enabled. All support 2–30 integer seconds. Stand and Prime support 480p/720p/1080p. Stand Pro and Prime Pro support 1080p/2k/4k.
+
+## Balances, library and last frames
+
+- Show totalCredit and Subscription, Top-up, Bonus, Universal and Dedicated when available. credit includes Universal. Use frozenCredit and modelAvailableCredit from the selected model's quote for generation.
+- Use asset_list for ordinary assets. With no filters it lists unfiled assets. Use all=true for every folder. Use tag_list with kind asset or task. For generation_list combine folderId with either tagId or untagged. Keep IDs as decimal strings.
+- Use folder_list, folder_get and folder_current before organizing. Use folder_create, folder_rename, folder_sort (IDs in display order), folder_move or folder_clear for requested changes. folder_delete requires explicit confirmation and keeps the contents. Verify the current state before retrying a write with an uncertain outcome.
+- For HappyWan and HappyWan Prime request returnLastFrame=true when needed. By default download only the video. To save an existing lastFrameUrl separately, use generation_download with lastFrame=true and no index or CLI download --last-frame. Never resubmit to recover a missing frame.

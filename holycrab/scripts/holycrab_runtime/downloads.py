@@ -8,13 +8,22 @@ from pathlib import Path
 from . import transport as _transport, results as _results, settings as _settings, presentation as _presentation
 
 
-def download_task(task_id: str, output: str, *, index: int = 0, force: bool = False, progress=None) -> dict:
+def download_task(task_id: str, output: str, *, index: int | None = None, last_frame: bool = False, force: bool = False, progress=None) -> dict:
+    if last_frame and index is not None:
+        raise _results.CommandUsageError("lastFrame cannot be combined with index")
+    index = 0 if index is None else index
     progress = progress or (lambda message: None)
     task_id = _presentation.public_id(task_id, "taskId")
     progress(f"Checking downloadable results for task {task_id}...")
     status, response = _transport.send("GET", f"/api/tasks/{urllib.parse.quote(task_id, safe='')}")
     data = _transport.response_data(status, response)
-    urls = _results.task_output_urls(data)
+    if last_frame:
+        frame = data.get("lastFrameUrl") if isinstance(data, dict) else None
+        if not isinstance(frame, str) or not frame.strip():
+            raise SystemExit("No last frame is available for this task")
+        urls = [frame]
+    else:
+        urls = _results.task_output_urls(data)
     if not urls:
         raise SystemExit("This task has no downloadable URL yet")
     if index < 0 or index >= len(urls):

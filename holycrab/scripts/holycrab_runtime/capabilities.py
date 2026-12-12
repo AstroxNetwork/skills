@@ -375,8 +375,8 @@ def validate_generation_request(kind: str, payload: dict[str, Any], *, for_estim
         if payload.get("disablePromptEnhanced") and (edit_mode or (not fixed and payload.get("aspectRatio","auto")=="auto")): raise SystemExit("Disabling enhancement requires text-to-image with concrete dimensions or ratio")
         return
     if kind == "image":
-        if model_id == "dola-seedream-5-5-261028" and payload.get("imageAssetIds") and payload.get("imageUrls"):
-            raise SystemExit("Seedream 5.5 requires imageAssetIds or imageUrls, not both")
+        if payload.get("imageAssetIds") and payload.get("imageUrls"):
+            raise SystemExit("Use imageAssetIds or imageUrls, not both")
         size = payload.get("size")
         if isinstance(size, str) and size:
             named = {str(item).lower() for item in model.get("sizes", [])}

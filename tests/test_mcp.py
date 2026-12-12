@@ -77,14 +77,16 @@ class McpProtocolTests(unittest.TestCase):
                                 "asset_get", "asset_upload_plan_get", "asset_metadata_retry",
                                 "skills_list", "skill_get", "workflow_list", "workflow_prepare", "workflow_get",
                                 "workflow_estimate", "workflow_run_next", "generation_download",
-                                "media_doctor", "media_compose"})
+                                "media_doctor", "media_compose", "asset_list", "tag_list", "folder_list",
+                                "folder_current", "folder_move", "folder_clear", "folder_create", "folder_delete",
+                                "folder_rename", "folder_get", "folder_sort"})
 
     def test_delete_tools_require_confirmation_and_are_destructive(self) -> None:
         response = holycrab.mcp_dispatch(
             {"jsonrpc": "2.0", "id": 20, "method": "tools/list", "params": {}}
         )
         tools = {item["name"]: item for item in response["result"]["tools"]}
-        for name in ("real_human_group_delete", "real_human_asset_delete"):
+        for name in ("real_human_group_delete", "real_human_asset_delete", "folder_delete"):
             with self.subTest(name=name):
                 self.assertIn("confirmed", tools[name]["inputSchema"]["required"])
                 self.assertEqual(tools[name]["inputSchema"]["properties"]["confirmed"]["type"], "boolean")

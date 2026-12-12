@@ -1,6 +1,27 @@
 # HolyCrab CLI 使用指南
 
 
+## v0.10.5 素材库、积分与尾帧
+
+`holycrab credits balance` 显示订阅、充值、赠送、通用券、专用券和合计。普通可用积分 `credit` 已含通用券，`totalCredit` 另外计入专用券。生成时查看报价中的 `frozenCredit` 和该模型的 `modelAvailableCredit`。
+
+```bash
+holycrab assets list
+holycrab assets list --type IMAGE --tag demo --all
+holycrab tags list --kind task
+holycrab tasks list --tag-id 8 --folder-id 1
+holycrab tasks list --untagged
+holycrab folders list --kind asset
+holycrab folders current --kind task --item TASK_ID
+holycrab download TASK_ID --last-frame --output frame.jpg
+```
+
+素材列表默认显示未归类内容，有搜索条件时跨文件夹查找。用 `--root` 限定根目录，`--all` 查询全部，或用 `--folder-id` 指定文件夹。`--name` 按名称搜索，`--tag` 可重复，`--status 0` 查询处理中，`--status 1` 查询已结束（含失败）。任务筛选中的标签 ID 与未标记条件互斥。请将示例数字替换为实际 ID。
+
+`folders` 支持 `list`、`get`、`create`、`rename`、`sort`、`current`、`move`、`clear` 和 `delete`。例如 `holycrab folders create --kind task --name Demo` 创建任务文件夹，`holycrab folders move --kind task --item TASK_ID --folder-id 1` 移入任务。素材用 `--kind asset`。排序按 `--ids` 从前到后排列。移出用 `clear`，删除文件夹需 `--confirm`，内容保留。
+
+HappyWan 和 HappyWan Prime 可在生成请求中设置 `returnLastFrame: true`。默认只下载视频，已有尾帧时可单独下载。`--last-frame` 与 `--index` 互斥。
+
 ## Magi-2 视频
 
 运行 `holycrab models show magi-2` 查看参数。以下命令为一条 5 秒、16:9 的文生视频估价：

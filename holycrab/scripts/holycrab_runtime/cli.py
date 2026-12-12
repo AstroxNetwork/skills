@@ -20,6 +20,7 @@ from . import capabilities as _capabilities
 from . import generation as _generation
 from . import lifecycle as _lifecycle
 from . import mcp as _mcp
+from . import library as _library
 from . import presentation as _presentation
 from . import real_human as _real_human
 from . import results as _results
@@ -191,7 +192,9 @@ def command_task_get(args: argparse.Namespace) -> int:
 
 
 def command_task_list(args: argparse.Namespace) -> int:
-    query = _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type)
+    query = _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type,
+                                   tag_id=getattr(args, "tag_id", None), untagged=getattr(args, "untagged", False),
+                                   folder_id=getattr(args, "folder_id", None))
     _presentation.command_progress("Checking tasks for your HolyCrab account...")
     status, response = _transport.send(
         "GET", "/api/tasks", query=query
@@ -216,7 +219,7 @@ def command_poll_task(args: argparse.Namespace) -> int:
 
 def command_download(args: argparse.Namespace) -> int:
     from .downloads import download_task
-    result = download_task(args.uniq_id, args.output, index=args.index, force=bool(getattr(args, "force", False)), progress=_presentation.command_progress)
+    result = download_task(args.uniq_id, args.output, index=args.index, last_frame=getattr(args, "last_frame", False), force=bool(getattr(args, "force", False)), progress=_presentation.command_progress)
     _presentation.print_result(result)
     if not sys.stdout.isatty():
         _presentation.command_progress(f"Download completed: {result['output']} ({result['bytes']} bytes).")
@@ -505,6 +508,10 @@ def build_parser() -> argparse.ArgumentParser:
     task_get.add_argument("uniq_id")
     task_get.set_defaults(func=command_task_get)
     task_list = tasks_sub.add_parser("list")
+    tag = task_list.add_mutually_exclusive_group()
+    tag.add_argument("--tag-id", help="Task tag ID from tags list --kind task")
+    tag.add_argument("--untagged", action="store_true", help="Only tasks without tags")
+    task_list.add_argument("--folder-id", help="Only tasks in this folder")
     task_list.add_argument("--page", type=int, default=1)
     task_list.add_argument("--page-size", type=int, default=20)
     task_list.add_argument("--start-date", help="Inclusive start date in YYYY-MM-DD; requires --end-date")
@@ -520,7 +527,9 @@ def build_parser() -> argparse.ArgumentParser:
     download = sub.add_parser("download", help="Download one completed task output")
     download.add_argument("uniq_id")
     download.add_argument("--output", required=True)
-    download.add_argument("--index", type=int, default=0)
+    selection = download.add_mutually_exclusive_group()
+    selection.add_argument("--index", type=int, help="Output index (default 0)")
+    selection.add_argument("--last-frame", action="store_true", help="Download only the returned HappyWan last frame")
     download.add_argument("--force", action="store_true", help="Replace an existing output file")
     download.set_defaults(func=command_download)
 
@@ -561,6 +570,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     assets = sub.add_parser("assets", help="Upload and query media assets")
     assets_sub = assets.add_subparsers(dest="assets_command", required=True)
+    _library.add_parsers(sub, assets_sub)
     uploads = assets_sub.add_parser("uploads", help="Inspect a saved upload record").add_subparsers(dest="uploads_command", required=True)
     upload_record = uploads.add_parser("get")
     upload_record.add_argument("plan_id")
@@ -687,8 +697,12 @@ def main() -> int:
                 _presentation.public_id(args.uniq_id, "taskId")
             except ValueError as error:
                 raise _results.CommandUsageError(str(error)) from error
+        if args.func == _library.command:
+            _library.request(args.action, _library.cli_args(args))
         if args.func == command_task_list:
-            _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type)
+            _tasks.task_list_query(args.page, args.page_size, args.start_date, args.end_date, args.type,
+                                   tag_id=getattr(args, "tag_id", None), untagged=getattr(args, "untagged", False),
+                                   folder_id=getattr(args, "folder_id", None))
         if args.func in {command_real_human_groups, command_real_human_assets}:
             _real_human.page_query(args.page, args.page_size)
         return run_cli_command(args, raw_args)
