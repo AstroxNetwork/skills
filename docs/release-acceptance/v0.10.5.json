@@ -9,13 +9,13 @@
     "baselineCommit": "92f37b019854e5ee26663ce41d4370b2550155b3",
     "notes": "Ken approved reuse for unchanged real-person verification. Reviewed changes affect ordinary library, credits, image references, task queries and downloads. Real-person authorization, QR, groups and upload paths are unchanged. No new live verification."
   },
-  "candidateSha256": "3ee9e8336a6f5bd00dc15e0f8910a10299b627a4e80e42a4d4c2b001faa1f3c9",
+  "candidateSha256": "e31aa488394c7500774264728db48be2af5c683bc3a4b3455f4c0a66f3d6f94e",
   "generateContractCheck": {
     "status": "passed",
     "mode": "local-immutable-main",
     "verifiedMainCommit": "d635f55bd664a37a86976c2e12832d9bc5b7f0de",
-    "verifiedAt": "2026-12-12T19:17:12.788533+00:00",
-    "candidateSha256": "3ee9e8336a6f5bd00dc15e0f8910a10299b627a4e80e42a4d4c2b001faa1f3c9",
+    "verifiedAt": "2026-12-12T19:20:13.001718+00:00",
+    "candidateSha256": "e31aa488394c7500774264728db48be2af5c683bc3a4b3455f4c0a66f3d6f94e",
     "sourceFiles": {
       "client/user-front/src/api/tasks.ts": "c4fcbc2530e5d7c0acd97f3aee65d581b46870906e7fdee928263811dcbd11fe",
       "client/user-front/src/config/happywanModels.ts": "5386f8b1e49112b82818fa6550937854cf51fe7f4239dd989050d81598280b9b",
@@ -75,6 +75,6 @@
       "path": "api-reference/docs-site/content/seed-audio-15.ts",
       "sha256": "291fe346467e11f9b52c22a424112ebbefbc598e6d50fd3e80dc0c6925a12ef3"
     },
-    "evidenceSha256": "cd1b3f0b7bd3abdbd3f61eb17db01c098999bc52dfde131f8568800efa967bba"
+    "evidenceSha256": "b775a355d0ac170378d26712d36bc13b2d58f1014602b55990349b4aa425b46a"
   }
 }

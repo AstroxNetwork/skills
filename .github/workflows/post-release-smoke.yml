@@ -173,11 +173,12 @@ jobs:
           assert len(replies) == 4 and all('error' not in r for r in replies)
           assert replies[0]['result']['serverInfo']['version'] == version
           names = {tool['name'] for tool in replies[1]['result']['tools']}
-          assert len(names) == 32 and "asset_upload" not in names and 'uninstall' not in names
+          assert len(names) == 43 and "asset_upload" not in names and 'uninstall' not in names
+          assert {"folder_list", "folder_move", "folder_delete", "tag_list", "asset_list"} <= set(names)
           assert {'cli_status', 'asset_upload_prepare', 'asset_upload_execute', 'asset_upload_plan_get'} <= names
           assert not replies[2]['result']['isError']
           assert replies[3]['result']['isError'] and 'holycrab setup' in replies[3]['result']['content'][0]['text']
-          print('Installed version, health, uninstall help, runtime allowlist and all 32 Agent tool registrations passed. No business API calls were made.')
+          print('Installed version, health, uninstall help, runtime allowlist and all 43 Agent tool registrations passed. No business API calls were made.')
           PY
       - name: Uninstall isolated Unix test installation
         if: always() && runner.os != 'Windows'

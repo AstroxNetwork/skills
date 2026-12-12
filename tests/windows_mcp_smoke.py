@@ -47,7 +47,8 @@ def run_smoke(cli_path: str) -> dict:
         assert replies[0]["result"]["serverInfo"]["name"] == "holycrab-local"
         tools = replies[1]["result"]["tools"]
         names = [row["name"] for row in tools]
-        assert len(names) == len(set(names)) == 32, names
+        assert len(names) == len(set(names)) == 43, names
+        assert {"folder_list", "folder_move", "folder_delete", "tag_list", "asset_list"} <= set(names)
         assert replies[2]["result"] == {}
         calls = []
         for name in names:
